@@ -16,6 +16,7 @@ import type { TelegramEvent } from './forwarder.js';
 
 const dmEvent: TelegramEvent = {
   event: 'telegram.message.received',
+  eventId: '1001',
   connectionId: 'conn_1',
   chatId: '555',
   messageThreadId: null,
@@ -39,6 +40,7 @@ describe('forwardEventToCore with CORE_EVENTS_URL unset (drop mode)', () => {
   it('answers true for the start event too (the deep-link redemption path)', async () => {
     const startEvent: TelegramEvent = {
       event: 'telegram.start',
+      eventId: '1002',
       connectionId: 'conn_1',
       chatId: '555',
       from: { telegramUserId: '555', username: 'raghvind', displayName: 'Raghvind', isBot: false },

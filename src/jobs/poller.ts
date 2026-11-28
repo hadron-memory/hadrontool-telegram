@@ -140,6 +140,7 @@ export function eventForUpdate(connectionId: string, update: TgUpdate): Telegram
   if (msg.chat.type === 'private' && /^\/start(\s|$)/.test(text)) {
     return {
       event: 'telegram.start',
+      eventId: String(update.update_id),
       connectionId,
       chatId: String(msg.chat.id),
       from: sender(msg.from),
@@ -148,6 +149,7 @@ export function eventForUpdate(connectionId: string, update: TgUpdate): Telegram
   }
   return {
     event: 'telegram.message.received',
+    eventId: String(update.update_id),
     connectionId,
     chatId: String(msg.chat.id),
     messageThreadId: msg.message_thread_id ?? null,

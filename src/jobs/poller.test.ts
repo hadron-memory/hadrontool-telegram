@@ -170,6 +170,20 @@ describe('eventForUpdate', () => {
     expect(group).toMatchObject({ event: 'telegram.message.received', kind: 'group' });
   });
 
+  it('forwards the decimal update_id as eventId on both event types (#4)', () => {
+    const start = eventForUpdate('conn-1', { update_id: 9007199254, message: tgMessage({ text: '/start x' }) });
+    expect(start).toMatchObject({ event: 'telegram.start', eventId: '9007199254' });
+    const msg = eventForUpdate('conn-1', { update_id: 42, message: tgMessage({ text: 'hi' }) });
+    expect(msg).toMatchObject({ event: 'telegram.message.received', eventId: '42' });
+  });
+
+  it('two identical /start payloads from one chat get distinct eventIds (#4)', () => {
+    const a = eventForUpdate('conn-1', { update_id: 100, message: tgMessage({ text: '/start' }) });
+    const b = eventForUpdate('conn-1', { update_id: 101, message: tgMessage({ text: '/start' }) });
+    expect(a).not.toEqual(b);
+    expect((a as { eventId: string }).eventId).not.toBe((b as { eventId: string }).eventId);
+  });
+
   it('classifies DMs vs groups and carries forum thread + reply ids', () => {
     const event = eventForUpdate('conn-1', {
       update_id: 3,
