@@ -85,6 +85,8 @@ describe('drainOnce', () => {
     expect(await cursorOf(connectionId)).toBe(21);
     expect(events).toHaveLength(2);
     expect(events[0]).toEqual(events[1]);
+    // The redelivery carries the same eventId, so core dedupes it (#4).
+    expect(events[1]).toMatchObject({ eventId: '21' });
   });
 
   it('stops a mid-batch failure from confirming later updates', async () => {
@@ -168,6 +170,20 @@ describe('eventForUpdate', () => {
       message: tgMessage({ text: '/start x', chat: { id: -100123, type: 'supergroup', title: 'Team' } }),
     });
     expect(group).toMatchObject({ event: 'telegram.message.received', kind: 'group' });
+  });
+
+  it('forwards the decimal update_id as eventId on both event types (#4)', () => {
+    const start = eventForUpdate('conn-1', { update_id: 9007199254, message: tgMessage({ text: '/start x' }) });
+    expect(start).toMatchObject({ event: 'telegram.start', eventId: '9007199254' });
+    const msg = eventForUpdate('conn-1', { update_id: 42, message: tgMessage({ text: 'hi' }) });
+    expect(msg).toMatchObject({ event: 'telegram.message.received', eventId: '42' });
+  });
+
+  it('two identical /start payloads from one chat get distinct eventIds (#4)', () => {
+    const a = eventForUpdate('conn-1', { update_id: 100, message: tgMessage({ text: '/start' }) });
+    const b = eventForUpdate('conn-1', { update_id: 101, message: tgMessage({ text: '/start' }) });
+    expect(a).not.toEqual(b);
+    expect((a as { eventId: string }).eventId).not.toBe((b as { eventId: string }).eventId);
   });
 
   it('classifies DMs vs groups and carries forum thread + reply ids', () => {
