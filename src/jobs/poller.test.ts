@@ -85,6 +85,8 @@ describe('drainOnce', () => {
     expect(await cursorOf(connectionId)).toBe(21);
     expect(events).toHaveLength(2);
     expect(events[0]).toEqual(events[1]);
+    // The redelivery carries the same eventId, so core dedupes it (#4).
+    expect(events[1]).toMatchObject({ eventId: '21' });
   });
 
   it('stops a mid-batch failure from confirming later updates', async () => {
