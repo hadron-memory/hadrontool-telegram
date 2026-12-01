@@ -23,15 +23,19 @@ export interface EventSender {
   isBot: boolean;
 }
 
-/** A normalized inbound message (DM or group). */
-export interface TelegramMessageEvent {
-  event: 'telegram.message.received';
+/** What every event sent to core carries. */
+export interface TelegramEventBase {
   /**
    * Telegram's `update_id` as a decimal string. Core dedupes at-least-once
    * deliveries on it (it keeps a tool-sent id over its derived content hash),
    * so identical payloads (e.g. two bare /start) stay distinct events.
    */
   eventId: string;
+}
+
+/** A normalized inbound message (DM or group). */
+export interface TelegramMessageEvent extends TelegramEventBase {
+  event: 'telegram.message.received';
   connectionId: string;
   /** Telegram chat id, decimal string. */
   chatId: string;
@@ -47,14 +51,8 @@ export interface TelegramMessageEvent {
 }
 
 /** A `/start <payload>` DM — the deep-link binding redemption (spec 042). */
-export interface TelegramStartEvent {
+export interface TelegramStartEvent extends TelegramEventBase {
   event: 'telegram.start';
-  /**
-   * Telegram's `update_id` as a decimal string. Core dedupes at-least-once
-   * deliveries on it (it keeps a tool-sent id over its derived content hash),
-   * so identical payloads (e.g. two bare /start) stay distinct events.
-   */
-  eventId: string;
   connectionId: string;
   chatId: string;
   from: EventSender;
