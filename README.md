@@ -60,8 +60,11 @@ One `getUpdates` long-poll loop per active connection turns updates into
 normalized events — `telegram.message.received` (DM or group, with forum
 `messageThreadId` and reply mapping) and `telegram.start` (the deep-link
 binding redemption) — POSTed to `CORE_EVENTS_URL` with `CORE_EVENTS_TOKEN`.
-Every event carries `eventId`, Telegram's `update_id` as a decimal string;
-core dedupes at-least-once deliveries on it.
+Every event carries `eventId`, Telegram's `update_id` as a decimal string.
+Delivery is at-least-once, and core deduplicates per connection and
+`eventId` (the pair `(connectionId, eventId)`), so a redelivered update is
+acknowledged without being handled twice. The tool's side of that contract
+is one stable `eventId` per Telegram update, never a new one on a retry.
 
 **Delivery semantics** (the spec-042 invariant): advancing the poll cursor
 confirms updates to Telegram, which deletes them server-side — so the cursor

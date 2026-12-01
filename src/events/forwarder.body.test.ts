@@ -1,5 +1,5 @@
 /**
- * #4: the body POSTed to core carries `eventId` (Telegram's decimal
+ * The body POSTed to core carries `eventId` (Telegram's decimal
  * `update_id`), which core's ingress dedupes on in preference to its derived
  * content hash. This file points the forwarder at a stubbed fetch; the
  * drop-mode pins in forwarder.test.ts keep CORE_EVENTS_URL unset.
@@ -16,8 +16,8 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe('forwardEventToCore POST body (#4)', () => {
-  it('sends eventId for both event types', async () => {
+describe('forwardEventToCore POST body', () => {
+  it('POST body carries eventId for both event types', async () => {
     config.coreEventsUrl = 'http://core.test/internal/telegram-events';
     const bodies: unknown[] = [];
     vi.stubGlobal('fetch', async (_url: string, init: { body: string }) => {
